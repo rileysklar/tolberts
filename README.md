@@ -49,9 +49,11 @@ adds the `llms.txt` link to every response.
 - `public/_headers` advertises `/llms.txt` on every response and applies CORS
   only to the agent documents listed there. Never add
   `Access-Control-Allow-Origin: *` under `/*`; `/api/` must stay same-origin.
-- Agent Markdown/TXT responses set `X-Estimated-Tokens`, `Cache-Control`,
-  `Netlify-CDN-Cache-Control`, and `X-Content-Type-Options` in
-  `src/lib/aeo.ts`.
+- Agent Markdown/TXT responses served by Astro functions set
+  `X-Estimated-Tokens`, `Cache-Control`, `Netlify-CDN-Cache-Control`, and
+  `X-Content-Type-Options` in `src/lib/aeo.ts`. Static `.md` files are served
+  directly by Netlify and get their CORS/cache headers from `public/_headers`;
+  their token counts are listed in `/llms.txt`.
 - `/llms-full.txt` is SSR and includes current CMS events. It caps event bullets
   at 30 and links to `/calendar.md` for the full schedule.
 - Menus in `src/lib/business.ts` are transcribed from the bundled PDF. Update

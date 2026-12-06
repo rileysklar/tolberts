@@ -64,9 +64,11 @@ Every HTML page advertises its Markdown alternate through
 `getMarkdownAlternate()` in `src/lib/seo/config.ts`. If you add a page with a
 Markdown endpoint, add it there too.
 
-All Markdown/TXT responses set `X-Estimated-Tokens`, `Cache-Control`,
+SSR Markdown/TXT endpoints set `X-Estimated-Tokens`, `Cache-Control`,
 `Netlify-CDN-Cache-Control`, and `X-Content-Type-Options` in `src/lib/aeo.ts`.
-Keep those headers when adding endpoints.
+Static `.md` files are served directly by Netlify; `public/_headers` supplies
+their CORS/cache headers, and their token counts are listed in `/llms.txt`.
+Keep those behaviors when adding endpoints.
 
 ## Content rules
 
