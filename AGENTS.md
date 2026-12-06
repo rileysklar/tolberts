@@ -108,6 +108,8 @@ Run these before pushing to `main`:
 1. `npm run build`.
 2. Inspect `dist/_headers`: CORS must be scoped to the agent documents and
    `/posts/*`, never `/*`, and `/api/` must not be cross-origin readable.
+   Netlify requires one path per header block; repeat the headers instead of
+   grouping several path lines above one set of headers.
 3. Confirm `public/robots.txt` still allows agent crawlers and disallows only
    `/api/`.
 4. Smoke-test `/llms.txt`, `/llms-full.txt`, `/skill.md`, `/about.md`,

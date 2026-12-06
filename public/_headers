@@ -3,19 +3,39 @@
   Link: </llms.txt>; rel="llms", </llms-full.txt>; rel="alternate"; type="text/plain"
   X-Content-Type-Options: nosniff
 
-# Public agent documents may be fetched from any origin (some agent tools run
-# inside a browser context). Keep this scoped away from /api/ so the contact
-# form is not made cross-origin readable.
+# Static agent documents. Netlify applies headers per path block, so repeat each
+# path rather than grouping several paths above one header set.
 /llms.txt
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: X-Estimated-Tokens
+  Cache-Control: public, max-age=3600
+
 /skill.md
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: X-Estimated-Tokens
+  Cache-Control: public, max-age=3600
+
 /about.md
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: X-Estimated-Tokens
+  Cache-Control: public, max-age=3600
+
 /menu.md
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: X-Estimated-Tokens
+  Cache-Control: public, max-age=3600
+
 /brunch-menu.md
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: X-Estimated-Tokens
+  Cache-Control: public, max-age=3600
+
 /posts.md
   Access-Control-Allow-Origin: *
   Access-Control-Expose-Headers: X-Estimated-Tokens
+  Cache-Control: public, max-age=3600
 
-# Blog posts (HTML and per-post Markdown) are public too.
+# Blog posts, HTML and per-post Markdown.
 /posts/*
   Access-Control-Allow-Origin: *
   Access-Control-Expose-Headers: X-Estimated-Tokens
