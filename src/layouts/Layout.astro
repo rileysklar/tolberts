@@ -7,6 +7,8 @@ import { baseSchema } from "@/lib/seo/schemas";
 import {
   seoConfig,
   getCanonicalUrl,
+  getAbsolutePathUrl,
+  getMarkdownAlternate,
   buildMetaTags,
   type MetaTags,
 } from "@/lib/seo/config";
@@ -30,6 +32,12 @@ const fullSchema = [baseSchema, ...dynamicSchema];
 
 // Build OG image URL - use provided image or fall back to default
 const ogImageUrl = metaTags.image;
+
+// Advertise the clean Markdown version of this page and the agent index.
+const markdownAlternate = getMarkdownAlternate(Astro.url.pathname);
+const markdownAlternateUrl = markdownAlternate
+  ? getAbsolutePathUrl(markdownAlternate)
+  : null;
 ---
 
 <!doctype html>
@@ -88,6 +96,21 @@ const ogImageUrl = metaTags.image;
 
     <link rel="canonical" href={metaTags.url} />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {
+      markdownAlternateUrl && (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={markdownAlternateUrl}
+          title="Markdown version"
+        />
+      )
+    }
+    <link
+      rel="llms"
+      href={getAbsolutePathUrl("/llms.txt")}
+      title="llms.txt agent index"
+    />
     <ViewTransitions />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

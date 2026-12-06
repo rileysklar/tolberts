@@ -7,49 +7,12 @@ import { Button } from "../components/ui/button";
 import { ChevronRight } from "lucide-react";
 import ImageGallery from "@/components/ImageGallery";
 import { seoConfig, getOgImageUrl } from "@/lib/seo/config";
-
-const faqData = [
-  {
-    question: "What is the history behind Tolbert's Chili Parlor?",
-    answer:
-      "Tolbert's Chili Parlor was founded by Frank X. Tolbert in 1976 in Dallas, originally. Frank X. Tolbert is known as 'The Grandfather of Chili' and co-founded the Terlingua Chili Cookoff in 1967. The restaurant is now located in a historic building from 1911 in downtown Grapevine, Texas.",
-  },
-  {
-    question: "What is unique about the Terlingua burger at Tolbert's?",
-    answer:
-      "The Terlingua burger at Tolbert's features the famous Terlingua chili. It is served on a grilled brioche bun with cheese, diced onions, and seasoned with Terlingua chili salt. The beef patty receives an abundance of flame, making the burger notably juicy and flavorful.",
-  },
-  {
-    question: "Is Tolbert's Chili Parlor suitable for children?",
-    answer:
-      "Yes, Tolbert's Chili Parlor is family-friendly and suitable for children. The menu offers a variety of options that cater to all age groups, ensuring a pleasant dining experience for families.",
-  },
-  {
-    question: "Does Tolbert's Chili Parlor have vegetarian options?",
-    answer:
-      "While Tolbert's Chili Parlor is famous for its chili and burgers, they do offer a selection of vegetarian options. Please check their current menu or ask the staff for vegetarian dishes available during your visit.",
-  },
-  {
-    question: "Can you dine at Tolbert's Chili Parlor without a reservation?",
-    answer:
-      "Yes, Tolbert's Chili Parlor generally welcomes walk-ins. However, during busy times or for large groups, it's advisable to make a reservation to ensure seating is available.",
-  },
-  {
-    question: "What are the operating hours of Tolbert's Chili Parlor?",
-    answer:
-      "Open daily at 11:00am. Closing times may vary so please call first to verify. Enjoy Happy Hour Monday thru Friday!",
-  },
-  {
-    question: "Is there parking available at Tolbert's Chili Parlor?",
-    answer:
-      "Yes, there is parking available near Tolbert's Chili Parlor. There are street parking options and public parking lots in downtown Grapevine, which are convenient for visitors.",
-  },
-];
+import { faqs } from "@/lib/business";
 
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: faqData.map((faq) => ({
+  mainEntity: faqs.map((faq) => ({
     "@type": "Question",
     name: faq.question,
     acceptedAnswer: {
@@ -133,7 +96,7 @@ const metaTags = {
   <div class="site-section w-full bg-stone-900 text-white">
     <div class="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
       <h2 class="noto text-3xl sm:text-4xl">FAQ</h2>
-      <AccordionDemo faqData={faqData} client:load />
+      <AccordionDemo faqData={faqs} client:load />
     </div>
   </div>
 </Layout>

@@ -20,6 +20,46 @@ Astro-powered website for Tolbert's Restaurant in historic downtown Grapevine, T
 | `/brunch-menu` | Brunch menu                  |
 | `/posts`       | Blog / news                  |
 
+## Agent discovery (AEO)
+
+The site is optimized for AI agents as well as human visitors (see
+[AGENTS.md](AGENTS.md) for maintenance rules):
+
+| Resource          | Purpose                                                      |
+| ----------------- | ------------------------------------------------------------ |
+| `/llms.txt`       | Curated index of the site with descriptions and token counts |
+| `/llms-full.txt`  | Complete restaurant text, menus, events, and policies        |
+| `/skill.md`       | Capability signaling: what an agent can answer or do         |
+| `/robots.txt`     | Explicitly allows known AI crawlers; only `/api/` is blocked |
+| `/about.md` etc.  | Clean Markdown alternates for every public page              |
+| `/index.md`       | Homepage facts as Markdown                                   |
+| `/menu.md`        | Full dinner menu with prices                                 |
+| `/brunch-menu.md` | Full brunch menu with prices                                 |
+| `/calendar.md`    | Current live-music schedule as Markdown                      |
+| `/posts.md`       | News index; each post also has `/posts/<id>.md`              |
+
+Business facts (hours, address, phone, menus, FAQs) live in
+`src/lib/business.ts` and feed both the HTML site, JSON-LD, and all Markdown
+documents through `src/lib/aeo.ts`. The HTML pages advertise their Markdown
+version with `<link rel="alternate" type="text/markdown">`; `public/_headers`
+adds the `llms.txt` link to every response.
+
+### AEO maintenance and security
+
+- `public/_headers` advertises `/llms.txt` on every response and applies CORS
+  only to the agent documents listed there. Never add
+  `Access-Control-Allow-Origin: *` under `/*`; `/api/` must stay same-origin.
+- Agent Markdown/TXT responses set `X-Estimated-Tokens`, `Cache-Control`,
+  `Netlify-CDN-Cache-Control`, and `X-Content-Type-Options` in
+  `src/lib/aeo.ts`.
+- `/llms-full.txt` is SSR and includes current CMS events. It caps event bullets
+  at 30 and links to `/calendar.md` for the full schedule.
+- Menus in `src/lib/business.ts` are transcribed from the bundled PDF. Update
+  both together whenever the menu changes; do not let `/menu.md` drift from the
+  PDF.
+- Keep `llms.txt` under ~5K tokens, `llms-full.txt` under ~20K tokens, and
+  `menu.md` under ~5K tokens. Check the `X-Estimated-Tokens` response header.
+
 ## Development
 
 | Command           | Action                                       |
@@ -63,6 +103,9 @@ The CMS runs separately from this site, so every integration is best-effort:
   failures, and a shared in-flight request. Past events are filtered out, so the
   homepage omits the event hero and `/calendar` shows its "check back soon"
   message instead of erroring.
+- **Agent Markdown**: `/index.md`, `/calendar.md`, and `/llms-full.txt` use the
+  same best-effort event fetch. If the CMS is down they still return valid
+  documents with the last cached events or a "check the calendar" note.
 - **Event cards**: malformed or missing CMS images fall back to a bundled local
   image layered behind the remote one.
 - **Menus**: `/menu` and `/brunch-menu` probe the CMS PDF with a 2.5s timeout

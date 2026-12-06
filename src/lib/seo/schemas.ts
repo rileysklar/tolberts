@@ -1,4 +1,10 @@
-import { seoConfig, getOgImageUrl, getCanonicalUrl } from "./config";
+import {
+  seoConfig,
+  getOgImageUrl,
+  getCanonicalUrl,
+  getAbsolutePathUrl,
+} from "./config";
+import { business } from "@/lib/business";
 
 export const baseSchema = {
   "@context": "https://schema.org",
@@ -13,14 +19,39 @@ export const baseSchema = {
     postalCode: seoConfig.address.zip,
     addressCountry: seoConfig.address.country,
   },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: business.geo.latitude,
+    longitude: business.geo.longitude,
+  },
   image: getOgImageUrl(),
   telephone: seoConfig.phone,
   url: seoConfig.siteUrl,
   sameAs: [seoConfig.facebookUrl, seoConfig.instagramUrl],
-  servesCuisine: "American",
-  menu: getCanonicalUrl("/menu"),
+  servesCuisine: business.cuisine,
+  menu: getAbsolutePathUrl("/tolberts-menu.pdf"),
+  hasMenu: getAbsolutePathUrl("/tolberts-menu.pdf"),
   acceptsReservations: "True",
+  priceRange: business.priceRange,
+  currenciesAccepted: "USD",
+  paymentAccepted: business.paymentAccepted,
+  isFamilyFriendly: true,
+  hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${business.address.street}, ${business.address.city}, ${business.address.state} ${business.address.zip}`,
+  )}`,
   openingHours: seoConfig.openingHours,
+  potentialAction: {
+    "@type": "OrderAction",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: business.orderUrl,
+      inLanguage: "en-US",
+      actionPlatform: [
+        "http://schema.org/DesktopWebPlatform",
+        "http://schema.org/MobileWebPlatform",
+      ],
+    },
+  },
 };
 
 export function generateEventSchemas(events) {
@@ -91,6 +122,14 @@ function generateSingleEventSchema(event) {
       eventData.description ||
       "Live music event at Tolbert's Restaurant & Chili Parlor",
     image: eventData.image?.sourceUrl || getOgImageUrl(),
+    url: getCanonicalUrl("/calendar"),
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    organizer: {
+      "@type": "Organization",
+      name: seoConfig.siteName,
+      url: seoConfig.siteUrl,
+    },
     startDate: startDate.toISOString(),
     endDate: endDate.toISOString(),
     location: {

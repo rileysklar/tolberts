@@ -1,8 +1,12 @@
-// Centralized SEO configuration with intelligent defaults
+import { business, schemaOpeningHours } from "@/lib/business";
+
+// Centralized SEO configuration with intelligent defaults. Business facts come
+// from `src/lib/business.ts` so the site, structured data, and agent-facing
+// Markdown stay in sync.
 export const seoConfig = {
   // Site identity
-  siteName: "Tolbert's Restaurant & Chili Parlor",
-  siteUrl: "https://tolbertsrestaurant.com",
+  siteName: business.name,
+  siteUrl: business.url,
 
   // Default meta
   defaultTitle:
@@ -17,33 +21,19 @@ export const seoConfig = {
 
   // Social
   twitterHandle: "@tolbertsrestaurant",
-  facebookUrl: "https://www.facebook.com/tolbertsrestaurant",
-  instagramUrl: "https://www.instagram.com/tolbertsrestaurant",
+  facebookUrl: business.socials.facebook,
+  instagramUrl: business.socials.instagram,
 
   // Contact
   phone: "+1-817-421-4888",
-  phoneDisplay: "(817) 421-4888",
-  email: "tolbertsrestaurant@gmail.com",
+  phoneDisplay: business.phoneDisplay,
+  email: business.email,
 
   // Address
-  address: {
-    street: "423 S Main St",
-    city: "Grapevine",
-    state: "TX",
-    zip: "76051",
-    country: "US",
-  },
+  address: business.address,
 
-  // Business hours (ISO 8601 format for schema)
-  openingHours: [
-    "Mo 11:00-21:00",
-    "Tu 11:00-22:00",
-    "We 11:00-23:00",
-    "Th 11:00-23:00",
-    "Fr 11:00-24:00",
-    "Sa 11:00-24:00",
-    "Su 11:00-21:00",
-  ],
+  // Business hours (schema.org format)
+  openingHours: schemaOpeningHours,
 } as const;
 
 // Helper to build absolute URLs
@@ -51,6 +41,28 @@ export function getAbsoluteUrl(path: string): string {
   const base = seoConfig.siteUrl.replace(/\/$/, "");
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   return `${base}${cleanPath}`;
+}
+
+// Absolute URL for a concrete file path (e.g. `/about.md`) without adding the
+// trailing slash that `getCanonicalUrl` enforces for pages.
+export function getAbsolutePathUrl(path: string): string {
+  return getAbsoluteUrl(path);
+}
+
+// Map an HTML route to its clean Markdown alternate. Only routes that have a
+// matching `*.md` endpoint are advertised in `<link rel="alternate">`.
+export function getMarkdownAlternate(pathname: string): string | null {
+  const clean = pathname.replace(/\/$/, "") || "/";
+
+  if (clean === "/") return "/index.md";
+  if (
+    ["/about", "/calendar", "/menu", "/brunch-menu", "/posts"].includes(clean)
+  ) {
+    return `${clean}.md`;
+  }
+  if (clean.startsWith("/posts/")) return `${clean}.md`;
+
+  return null;
 }
 
 // Helper to get OG image URL (always absolute)

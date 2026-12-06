@@ -1,4 +1,67 @@
+# Tolbert's Restaurant & Chili Parlor
+# AI crawlers and agents are welcome. The site content is public; only the
+# private form endpoint under /api/ is off-limits.
+#
+# Agent-friendly resources:
+#   /llms.txt       curated index
+#   /llms-full.txt  complete text in one request
+#   /skill.md       capability signaling
+#   /calendar.md    current live-music schedule
+#   /menu.md        full dinner menu with prices
+
 User-agent: *
+Allow: /
+Disallow: /api/
+
+# OpenAI
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+
+# Anthropic
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
+Allow: /
+Disallow: /api/
+
+# Google (Search, Gemini, and Vertex)
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: GoogleOther
+Allow: /
+Disallow: /api/
+
+# Perplexity
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+
+# Microsoft
+User-agent: Bingbot
+User-agent: CopilotBot
+Allow: /
+Disallow: /api/
+
+# Apple
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+
+# Other AI crawlers and assistants
+User-agent: CCBot
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: DuckAssistBot
+User-agent: YouBot
+User-agent: cohere-ai
+User-agent: MistralAI-User
+Allow: /
 Disallow: /api/
 
 Sitemap: https://tolbertsrestaurant.com/sitemap-index.xml

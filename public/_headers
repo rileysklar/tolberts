@@ -1,0 +1,21 @@
+# Advertise the agent-facing documents on every response, including HTML.
+/*
+  Link: </llms.txt>; rel="llms", </llms-full.txt>; rel="alternate"; type="text/plain"
+  X-Content-Type-Options: nosniff
+
+# Public agent documents may be fetched from any origin (some agent tools run
+# inside a browser context). Keep this scoped away from /api/ so the contact
+# form is not made cross-origin readable.
+/llms.txt
+/skill.md
+/about.md
+/menu.md
+/brunch-menu.md
+/posts.md
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: X-Estimated-Tokens
+
+# Blog posts (HTML and per-post Markdown) are public too.
+/posts/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: X-Estimated-Tokens
