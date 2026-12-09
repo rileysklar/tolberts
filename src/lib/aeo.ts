@@ -177,7 +177,7 @@ export function toAgentPosts(posts: unknown): AgentPost[] {
             : undefined,
       };
     })
-    .filter((post): post is AgentPost => post !== null)
+    .filter((post): post is NonNullable<typeof post> => post !== null)
     .sort(
       (a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime(),
     );

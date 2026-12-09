@@ -5,6 +5,8 @@ import {
   getAbsolutePathUrl,
 } from "./config";
 import { business } from "@/lib/business";
+import { parseClockTime, parseEventDate } from "@/lib/events";
+import { zonedWallClockToUtc } from "@/lib/siteTime";
 
 export const baseSchema = {
   "@context": "https://schema.org",
@@ -79,38 +81,51 @@ function generateSingleEventSchema(event) {
     return null;
   }
 
-  // Create start date with validation
-  let startDate;
-  try {
-    startDate = new Date(`${eventData.date} ${eventData.startTime}`);
-    if (isNaN(startDate.getTime())) {
-      throw new Error("Invalid start date");
-    }
-  } catch (error) {
-    console.warn("Failed to parse event start date:", error, eventData);
+  // Resolve the date and times in the restaurant's timezone. `new Date("Tue,
+  // December 8, 2026 7:30 pm")` would be read in the *runtime* zone, which on
+  // Netlify is UTC, and would advertise every show six hours early.
+  const eventDate = parseEventDate(eventData.date);
+  const startClock = parseClockTime(eventData.startTime);
+
+  if (!eventDate || !startClock) {
+    console.warn("Failed to parse event start date:", eventData);
     return null;
   }
 
-  // Create end date with fallback
-  // Use endDate if provided (for overnight events), otherwise use start date
-  let endDate;
-  if (eventData.endTime) {
-    try {
-      const effectiveEndDate = eventData.endDate || eventData.date;
-      endDate = new Date(`${effectiveEndDate} ${eventData.endTime}`);
-      if (isNaN(endDate.getTime())) {
-        throw new Error("Invalid end date");
-      }
-    } catch (error) {
-      console.warn(
-        "Failed to parse event end date, using fallback:",
-        error,
-        eventData,
-      );
-      endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
-    }
+  const startDate = zonedWallClockToUtc(
+    eventDate.getFullYear(),
+    eventDate.getMonth() + 1,
+    eventDate.getDate(),
+    startClock.hour,
+    startClock.minute,
+  );
+
+  // Overnight sets carry an explicit end date; otherwise the end belongs to
+  // the same day as the start.
+  const endDateSource = parseEventDate(eventData.endDate) ?? eventDate;
+  const endClock = parseClockTime(eventData.endTime);
+
+  let endDate: Date;
+
+  if (endClock) {
+    endDate = zonedWallClockToUtc(
+      endDateSource.getFullYear(),
+      endDateSource.getMonth() + 1,
+      endDateSource.getDate(),
+      endClock.hour,
+      endClock.minute,
+    );
   } else {
     console.warn("Event missing end time, using 2-hour fallback:", eventData);
+    endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
+  }
+
+  // An end that lands at or before the start would be a schema.org error.
+  if (endDate.getTime() <= startDate.getTime()) {
+    console.warn(
+      "Event end is not after its start, using 2-hour fallback:",
+      eventData,
+    );
     endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
   }
 
