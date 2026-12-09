@@ -52,8 +52,12 @@ export interface ProcessedEvent extends FetchedEvent {
 /**
  * Parses a date string from the event data into a JavaScript Date object.
  * Expected format: "Day, Month Date, Year" (e.g., "Wed, May 7, 2025"),
- * with the weekday prefix optional. Normalizes the date to the start of the
- * day, timezone-agnostic.
+ * with the weekday prefix optional.
+ *
+ * The Date lands at local midnight, but it is built from the explicit
+ * year/month/day numbers, so its calendar date is the one written on the
+ * event regardless of the runtime timezone. Compare calendar dates with the
+ * helpers in `siteTime` rather than mixing these with instants.
  * @param dateStr The date string to parse.
  * @returns A Date object if parsing is successful, otherwise null.
  */
