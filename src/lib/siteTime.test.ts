@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getOffsetMinutes, zonedWallClockToUtc } from "./siteTime";
+import {
+  formatContentDate,
+  getOffsetMinutes,
+  zonedWallClockToUtc,
+} from "./siteTime";
 
 /**
  * These assertions are deliberately absolute: they describe the same instant
@@ -59,5 +63,29 @@ describe("zonedWallClockToUtc", () => {
     // 19:30 Central == 01:30 UTC next day.
     expect(instant.getUTCHours()).toBe(1);
     expect(instant.getUTCDate()).toBe(9);
+  });
+});
+
+describe("formatContentDate", () => {
+  // Frontmatter "pubDate: 2026-08-28" is parsed to midnight UTC. Formatting it
+  // in a local zone used to render 8/27 for anyone west of UTC.
+  const published = new Date("2026-08-28T00:00:00.000Z");
+
+  it("renders the authored date, not the previous day", () => {
+    expect(formatContentDate(published)).toBe("8/28/2026");
+  });
+
+  it("supports a long style for article pages", () => {
+    expect(formatContentDate(published, "long")).toBe("August 28, 2026");
+  });
+
+  it("keeps the year at a year boundary", () => {
+    expect(formatContentDate(new Date("2027-01-01T00:00:00.000Z"))).toBe(
+      "1/1/2027",
+    );
+  });
+
+  it("renders nothing rather than 'Invalid Date'", () => {
+    expect(formatContentDate(new Date("nope"))).toBe("");
   });
 });
