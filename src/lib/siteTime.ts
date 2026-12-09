@@ -73,6 +73,63 @@ export function getZonedParts(
 }
 
 const MS_PER_DAY = 86_400_000;
+const MS_PER_MINUTE = 60_000;
+
+/**
+ * Offset of `timeZone` from UTC, in minutes, at a given instant.
+ * Chicago is -360 during CST and -300 during CDT.
+ */
+export function getOffsetMinutes(
+  date: Date,
+  timeZone: string = SITE_TIME_ZONE,
+): number {
+  const parts = getZonedParts(date, timeZone);
+  const wallClockAsUtc = Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+  );
+
+  // Compare at minute resolution: the formatter does not expose seconds.
+  const instantToTheMinute =
+    Math.floor(date.getTime() / MS_PER_MINUTE) * MS_PER_MINUTE;
+
+  return Math.round((wallClockAsUtc - instantToTheMinute) / MS_PER_MINUTE);
+}
+
+/**
+ * Turn a wall-clock time at the restaurant ("7:30 PM on December 8") into the
+ * UTC instant it refers to.
+ *
+ * The offset depends on the instant and the instant depends on the offset, so
+ * resolve it with an initial guess and one correction. A single correction
+ * covers both DST regimes; an ambiguous hour during the autumn change either
+ * resolves to the first occurrence or is shifted a few minutes, which is
+ * immaterial for a show that starts in the evening.
+ */
+export function zonedWallClockToUtc(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  timeZone: string = SITE_TIME_ZONE,
+): Date {
+  const naiveUtc = Date.UTC(year, month - 1, day, hour, minute);
+
+  const guessedOffset = getOffsetMinutes(new Date(naiveUtc), timeZone);
+  const firstInstant = naiveUtc - guessedOffset * MS_PER_MINUTE;
+
+  const settledOffset = getOffsetMinutes(new Date(firstInstant), timeZone);
+  const instant =
+    settledOffset === guessedOffset
+      ? firstInstant
+      : naiveUtc - settledOffset * MS_PER_MINUTE;
+
+  return new Date(instant);
+}
 
 /**
  * Convert a plain calendar date to a day number so two dates can be compared

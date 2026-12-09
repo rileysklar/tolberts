@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.tz }})
+    runs-on: ubuntu-latest
+
+    # The timezone matrix is the point: every event bug to date came from
+    # code that behaved differently depending on the process timezone. Netlify
+    # Functions run in UTC, so that one is non-negotiable.
+    strategy:
+      fail-fast: false
+      matrix:
+        tz: [UTC, America/Chicago]
+
+    env:
+      TZ: ${{ matrix.tz }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Deliberately no WORDPRESS_* secrets: the event-bearing pages are
+      # `prerender = false`, so the build must not depend on the CMS being up.
+      - run: npm run build

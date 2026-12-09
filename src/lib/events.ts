@@ -116,22 +116,26 @@ export function parseEventDate(
   return eventDate;
 }
 
+export interface ClockTime {
+  /** 0-23 */
+  hour: number;
+  /** 0-59 */
+  minute: number;
+}
+
 /**
- * Parses a time string into a Date object for comparison purposes.
- * Expected format: "HH:MM AM/PM" (e.g., "7:00 PM")
+ * Parses an ACF time_picker value ("7:30 pm", "11:59 pm") into a bare clock
+ * time. Deliberately timezone-free: the caller decides which day and zone it
+ * belongs to.
  * @param timeStr The time string to parse
- * @param baseDate Optional base date to set the time on (defaults to today)
- * @returns A Date object with the parsed time, or null if parsing fails
+ * @returns The hour/minute, or null if parsing fails
  */
-export function parseEventTime(
+export function parseClockTime(
   timeStr: string | null | undefined,
-  baseDate?: Date,
-): Date | null {
+): ClockTime | null {
   if (!timeStr || typeof timeStr !== "string") {
     return null;
   }
-
-  const today = baseDate || new Date();
 
   // Handle common time formats like "7:00 PM"
   const timeParts = timeStr.match(/(\d+):(\d+)\s*([AP]M)?/i);
@@ -152,8 +156,35 @@ export function parseEventTime(
     hours = 0;
   }
 
+  if (hours > 23 || minutes > 59) {
+    console.warn("Invalid time format:", timeStr);
+    return null;
+  }
+
+  return { hour: hours, minute: minutes };
+}
+
+/**
+ * Parses a time string into a Date object for comparison purposes.
+ * Expected format: "HH:MM AM/PM" (e.g., "7:00 PM")
+ * @param timeStr The time string to parse
+ * @param baseDate Optional base date to set the time on (defaults to today)
+ * @returns A Date object with the parsed time, or null if parsing fails
+ */
+export function parseEventTime(
+  timeStr: string | null | undefined,
+  baseDate?: Date,
+): Date | null {
+  const clock = parseClockTime(timeStr);
+
+  if (!clock) {
+    return null;
+  }
+
+  const today = baseDate || new Date();
+
   const result = new Date(today);
-  result.setHours(hours, minutes, 0, 0);
+  result.setHours(clock.hour, clock.minute, 0, 0);
 
   return result;
 }
