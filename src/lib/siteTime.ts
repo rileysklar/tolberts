@@ -139,6 +139,42 @@ export function dayOrdinal(year: number, month: number, day: number): number {
   return Math.round(Date.UTC(year, month - 1, day) / MS_PER_DAY);
 }
 
+const contentDateFormatters = {
+  short: new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }),
+  long: new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }),
+} as const;
+
+export type ContentDateStyle = keyof typeof contentDateFormatters;
+
+/**
+ * Format an authored content date for display.
+ *
+ * Frontmatter dates are date-only ("2026-08-28") and `z.date()` anchors them at
+ * midnight UTC, so formatting them in a local zone renders the *previous* day
+ * for anyone west of UTC. Pinning the formatter to UTC keeps the output equal
+ * to the date the editor wrote, on every machine and every server.
+ */
+export function formatContentDate(
+  date: Date,
+  style: ContentDateStyle = "short",
+): string {
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return contentDateFormatters[style].format(date);
+}
+
 /**
  * Day number for the calendar date a Date object represents locally.
  *

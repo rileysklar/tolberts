@@ -1,6 +1,7 @@
 ---
 import Layout from "./Layout.astro";
 import { seoConfig, getOgImageUrl, getCanonicalUrl } from "@/lib/seo/config";
+import { formatContentDate } from "@/lib/siteTime";
 
 const { frontmatter, id } = Astro.props;
 
@@ -50,7 +51,7 @@ const metaTags = {
 <Layout metaTags={metaTags}>
   <div class="site-article">
     <p class="text-xs text-stone-500 sm:text-sm">
-      {frontmatter.pubDate.toString().slice(0, 10)}
+      {formatContentDate(frontmatter.pubDate, "long")}
     </p>
     <h1
       class="mb-4 mt-2 text-2xl font-bold leading-tight text-stone-900 sm:text-3xl lg:text-4xl"
