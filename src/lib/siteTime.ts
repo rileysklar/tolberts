@@ -57,9 +57,8 @@ export function getZonedParts(
 
   const read = (type: string): number => {
     const part = parts.find((candidate) => candidate.type === type);
-    const value = part ? Number(part.value) : Number.NaN;
 
-    return Number.isNaN(value) ? Number.NaN : value;
+    return part ? Number(part.value) : Number.NaN;
   };
 
   return {

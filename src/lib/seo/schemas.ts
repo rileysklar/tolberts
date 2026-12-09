@@ -100,8 +100,8 @@ function generateSingleEventSchema(event) {
     startClock.minute,
   );
 
-  // Create end date with fallback
-  // Use endDate if provided (for overnight events), otherwise use start date
+  // Overnight sets carry an explicit end date; otherwise the end belongs to
+  // the same day as the start.
   const endDateSource = parseEventDate(eventData.endDate) ?? eventDate;
   const endClock = parseClockTime(eventData.endTime);
 
