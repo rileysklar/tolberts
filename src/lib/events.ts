@@ -1,3 +1,5 @@
+import { dayOrdinal, getZonedParts, localDayOrdinal } from "./siteTime";
+
 interface EventNode {
   id: string;
   postTypeEvent?: {
@@ -17,6 +19,15 @@ interface EventNode {
 interface FetchedEvent {
   node: EventNode;
 }
+
+/**
+ * Matches the CMS cron (`rief_get_event_cutoff_timestamp`): an event stops
+ * being upcoming at 2 AM the day after its effective end date. Sharing the
+ * rule keeps the site and the backend retiring a show at the same moment, so
+ * a 9 PM - 1 AM set is still listed while it is actually playing.
+ */
+const EVENT_RETIRE_HOUR = 2;
+const EVENT_RETIRE_GRACE_DAYS = 1;
 
 function normalizeImage(image: unknown): { sourceUrl: string } | null {
   if (!image || typeof image !== "object") {
@@ -148,27 +159,58 @@ export function parseEventTime(
 }
 
 /**
+ * Whether an event should no longer be listed as upcoming.
+ *
+ * `endDate` covers events that run past midnight; when it is missing (or
+ * unreadable) the event date is used, matching how the CMS computes its
+ * cutoff. The comparison is a calendar-day comparison measured in the site's
+ * timezone, so it behaves identically on a UTC serverless runtime and on a
+ * developer machine in Central time.
+ */
+function isEventRetired(
+  eventDate: Date,
+  eventEndDate: Date | null,
+  now: Date,
+): boolean {
+  // Guard against an end date that precedes the event (should be impossible,
+  // the CMS validation rejects it) by keeping whichever is later.
+  const effectiveEnd =
+    eventEndDate && eventEndDate.getTime() > eventDate.getTime()
+      ? eventEndDate
+      : eventDate;
+
+  const cutoffOrdinal = localDayOrdinal(effectiveEnd) + EVENT_RETIRE_GRACE_DAYS;
+
+  const nowParts = getZonedParts(now);
+  const nowOrdinal = dayOrdinal(nowParts.year, nowParts.month, nowParts.day);
+
+  if (nowOrdinal !== cutoffOrdinal) {
+    return nowOrdinal > cutoffOrdinal;
+  }
+
+  // Same calendar day as the cutoff: past only once 2 AM has arrived.
+  return nowParts.hour * 60 + nowParts.minute >= EVENT_RETIRE_HOUR * 60;
+}
+
+/**
  * Processes an array of fetched events:
  * 1. Parses their date strings.
  * 2. Drops events that have already happened.
  * 3. Sorts events chronologically (soonest first).
  * 4. For events on the same day, sorts by start time.
  * @param fetchedEvents An array of events as fetched from the source.
+ * @param now The instant to evaluate "upcoming" against (defaults to now).
  * @returns An array of processed and sorted events.
  */
 export function processAndSortEvents(
   fetchedEvents: FetchedEvent[] | null | undefined,
+  now: Date = new Date(),
 ): ProcessedEvent[] {
   if (!Array.isArray(fetchedEvents) || fetchedEvents.length === 0) {
     return [];
   }
 
   const allEvents: ProcessedEvent[] = [];
-
-  // Past events should never appear as "upcoming", even if they came from a
-  // stale cache during a CMS outage.
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
 
   for (const event of fetchedEvents) {
     // Validate event structure
@@ -193,8 +235,11 @@ export function processAndSortEvents(
       continue;
     }
 
+    // An unreadable or absent end date must not hide the event.
+    const parsedEndDate = parseEventDate(postTypeEvent.endDate);
+
     // Skip events that have already happened.
-    if (parsedDate < startOfToday) {
+    if (isEventRetired(parsedDate, parsedEndDate, now)) {
       continue;
     }
 
